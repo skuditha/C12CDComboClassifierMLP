@@ -164,22 +164,22 @@ def main():
     pos_weight = num_neg / num_pos
 
     # Paths
-    norm_stats_out_path = os.path.join(outDir, "norm_stats.json")
+    feature_stats_path_out = os.path.join(outDir, "feature_stats_{end_name}.json")
     BASE_DIR = Path(__file__).resolve().parent
     NETS_DIR = BASE_DIR / "nets"
 
     # Load or compute normalization statistics
     if args.no_train:
-        stats_path = (
+        feature_stats_path = (
             Path(args.norm_file).expanduser().resolve()
             if args.norm_file is not None
-            else NETS_DIR / "norm_stats.json"
+            else NETS_DIR / "feature_stats_default.json"
         )
-        print(f"Loading normalization stats from: {stats_path}")
+        print(f"Loading normalization stats from: {feature_stats_path}")
 
-        if not stats_path.exists():
-            raise FileNotFoundError(f"Normalization stats not found: {stats_path}")
-        with open(stats_path,"r") as f:
+        if not feature_stats_path.exists():
+            raise FileNotFoundError(f"Normalization stats not found: {feature_stats_path}")
+        with open(feature_stats_path,"r") as f:
             norm_stats = json.load(f)
         print("Loaded normalization statistics.")
     else:
@@ -247,11 +247,11 @@ def main():
             norm_stats[f"in_std_{mask_index}"] = 1.0
 
         # Save normalization statistics
-        with open(norm_stats_out_path, "w") as f:
+        with open(feature_stats_path_out, "w") as f:
             json.dump(norm_stats, f, indent=2)
 
         print("\nSaved normalization stats to:")
-        print(norm_stats_out_path)
+        print(feature_stats_path_out)
         print("=========================================\n")
 
     # Dataset
@@ -347,15 +347,13 @@ def main():
         print(f"Saved model to: {model_path}")
 
     # Load model
-    BASE_DIR = Path(__file__).resolve().parent
-
     if doTraining:
-        model_file = (Path(outDir) / f"combo_classifer_mlp_{end_name}.pt")
+        model_file = (Path(outDir) / f"combo_classifier_mlp_{end_name}.pt")
     else:
         model_file = (
             Path(args.model_file).expanduser().resolve()
             if args.model_file is not None
-            else BASE_DIR / "nets" / "combo_classifer_mlp_.pt"
+            else NETS_DIR / "combo_classifier_mlp_default.pt"
         )
 
     model_file = model_file.resolve()
@@ -366,7 +364,6 @@ def main():
         raise FileNotFoundError(f"Model file not found: {model_file}")
 
     model = torch.jit.load(model_file)
-
     model.eval()
 
     # Inference
