@@ -342,7 +342,7 @@ def main():
         # Save TorchScript model
         model.to("cpu")
         scripted_model = torch.jit.script(model)
-        model_path = (f"{outDir}/combo_classifer_mlp_{end_name}.pt")
+        model_path = (f"{outDir}/combo_classifier_mlp_{end_name}.pt")
         scripted_model.save(model_path)
         print(f"Saved model to: {model_path}")
 
