@@ -164,7 +164,7 @@ def main():
     pos_weight = num_neg / num_pos
 
     # Paths
-    feature_stats_path_out = os.path.join(outDir, "feature_stats_{end_name}.json")
+    feature_stats_path_out = os.path.join(outDir, f"feature_stats_{end_name}.json")
     BASE_DIR = Path(__file__).resolve().parent
     NETS_DIR = BASE_DIR / "nets"
 
